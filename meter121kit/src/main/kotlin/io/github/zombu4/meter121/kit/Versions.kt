@@ -71,7 +71,8 @@ enum class Feature {
     USER_CONTINUITY,      // F-1.33: continuity codes 16 / 17, settings 0x02D and 0x02F
     METER_API,            // F-1.33: WHERE 0x1B, SHOW 0x1C, settings GET / PUT on every screen (ble/bfapi.s)
     READ_STALL,           // F-1.39: STATUS 56, card read stalls ended with CMD12 (sd/diskio.s)
-    CLAMP;                // F-1.35: setting 0x020 bits 7..5 (CLP), clamp code in status byte 13 (issue 39)
+    CLAMP,                // F-1.35: setting 0x020 bits 7..5 (CLP), clamp code in status byte 13 (issue 39)
+    CLOCK_TEST;           // F-1.55: the clock test 0x1D / 0x1E (rtc/clktest.s, IMP-77, issue 52)
 
     val since: Version
         get() = when (this) {
@@ -88,6 +89,7 @@ enum class Feature {
             USER_CONTINUITY, METER_API -> Version(1, 3, 3)
             CLAMP -> Version(1, 3, 5)
             READ_STALL -> Version(1, 3, 9)
+            CLOCK_TEST -> Version(1, 5, 5)
         }
 }
 

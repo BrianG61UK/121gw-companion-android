@@ -3,7 +3,9 @@
 
 package io.github.zombu4.meter121.views
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,16 +23,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.zombu4.meter121.kit.ClockTest
 import io.github.zombu4.meter121.kit.Feature
 import io.github.zombu4.meter121.model.AppInfo
 import io.github.zombu4.meter121.model.FirmwareKind
 import io.github.zombu4.meter121.model.MeterController
 import io.github.zombu4.meter121.model.MeterMode
 import io.github.zombu4.meter121.model.diagRead
+import io.github.zombu4.meter121.model.clockTestRun
 import io.github.zombu4.meter121.model.saveReport
 import kotlinx.coroutines.launch
 import java.io.File
@@ -53,6 +61,7 @@ fun MeterInfoView(openMeterSettings: () -> Unit, openAppSettings: () -> Unit, op
     var leaveError by remember { mutableStateOf<String?>(null) }
     var reportFile by remember { mutableStateOf<File?>(null) }
     var reporting by remember { mutableStateOf(false) }
+    var clockNotice by remember { mutableStateOf(false) }
     @Suppress("UNUSED_VARIABLE") val refresh = meter.tick            // the link counters below are plain numbers: redraw once a second
 
     val firmwareText = when (meter.fwKind) {
@@ -177,6 +186,22 @@ fun MeterInfoView(openMeterSettings: () -> Unit, openAppSettings: () -> Unit, op
         }
         SmallText("One anonymised text file (versions, link details, last transfer, diagnosis, settings, events) to attach to a GitHub issue.")
         Hairline()
+        Caption("Clock test")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            BenchButton(if (meter.clockTest.running) "Running…" else "Clock test", onClick = {
+                clockNotice = true
+                scope.launch { meter.clockTestRun() }
+            }, enabled = !meter.clockTest.running && meter.lockReason == null)
+            meter.clockTest.file?.takeIf { !meter.clockTest.running }?.let { f ->
+                BenchButton(onClick = { actions.share(f, "text/plain") }, accent = true) {
+                    BenchIconView(BenchIcon.Share, androidx.compose.ui.graphics.Color.Black, size = 16.dp)
+                    Text("Share")
+                }
+            }
+        }
+        SmallText("The meter times its clock chip for 60 seconds (firmware F-1.55 or newer). The result is one anonymised text file to attach to a GitHub issue.")
+        if (clockNotice) ClockTestNotice(meter, onShare = { actions.share(it, "text/plain") }, onClose = { clockNotice = false })
+        Hairline()
         Caption("Events")
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             for (e in meter.events.takeLast(60).reversed()) {
@@ -184,6 +209,41 @@ fun MeterInfoView(openMeterSettings: () -> Unit, openAppSettings: () -> Unit, op
                     Text(EVENT_TIME.format(e.t), fontSize = 12.sp, style = Tabular, color = c.dim)
                     Text(e.text, fontSize = 12.sp)
                 }
+            }
+        }
+    }
+}
+
+/** The clock test's notices: "leave it alone" while it runs, then the verdict and the log to share. */
+@Composable
+fun ClockTestNotice(meter: MeterController, onShare: (File) -> Unit, onClose: () -> Unit) {
+    val t = meter.clockTest
+    val dark = LocalDark.current
+    val panel = if (dark) Color(0.17f, 0.17f, 0.18f) else Color(0.97f, 0.97f, 0.97f)
+    val c = bench()
+    Dialog(onDismissRequest = { if (!t.running) onClose() },
+           properties = DialogProperties(dismissOnBackPress = !t.running, dismissOnClickOutside = !t.running)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(panel).padding(20.dp),
+               verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(if (t.running) "Clock test running" else "Clock test done", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
+            if (t.running) {
+                Text("Leave the meter on and connected, and do not touch the meter or this app until it is done (up to 3 minutes).",
+                     fontSize = 14.sp, color = c.ink)
+                Text("${t.steps} of ${ClockTest.steps} seconds timed, ${t.elapsed.toInt()} s gone.", fontSize = 14.sp, style = Tabular, color = c.ink)
+            } else {
+                t.error?.let { Text("The test did not finish: $it", fontSize = 14.sp, color = c.ink) }
+                if (t.verdict.isNotEmpty()) Text(t.verdict, fontSize = 14.sp, color = c.ink)
+                for (f in t.findings) Text(f, fontSize = 14.sp, color = c.ink)
+                t.file?.let { f ->
+                    Text("Share the log file and attach it to the GitHub issue.", fontSize = 14.sp, color = c.ink)
+                    BenchButton(onClick = { onShare(f) }, accent = true) {
+                        BenchIconView(BenchIcon.Share, Color.Black, size = 16.dp)
+                        Text("Share log")
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                BenchButton("OK", onClick = onClose, enabled = !t.running)
             }
         }
     }

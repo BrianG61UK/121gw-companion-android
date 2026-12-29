@@ -174,6 +174,7 @@ class MeterController(val app: Application) {
     val card = CardState()                              // the SD card page (MeterControllerDesk.kt)
     val settings = SettingsState()                      // the meter's SETUP settings
     var diag by mutableStateOf(DiagState())             // the transfer diagnosis
+    var clockTest by mutableStateOf(ClockTestState())   // the clock test (F-1.55 on, MeterControllerClockTest.kt)
     var cardCancel: (() -> Unit)? = null
     val update = UpdateState()                          // firmware and bootloader updates (MeterControllerUpdate.kt)
     val modulePage = ModuleState()                      // our module firmware (MeterControllerModule.kt)
