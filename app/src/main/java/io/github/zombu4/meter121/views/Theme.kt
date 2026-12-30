@@ -37,6 +37,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -95,15 +98,34 @@ fun bench(): BenchColors {
     return remember(dark) { BenchColors(dark) }
 }
 
-/** The root of the app's UI: provides the colour scheme, the base text style (17 sp, as SwiftUI's body) and ink colour. */
+/**
+ * The root of the app's UI: provides the colour scheme, the base text style (17 sp, as SwiftUI's body) and ink colour.
+ * The Material colour scheme follows the same light / dark choice: Material's own popups (DropdownMenu) take their
+ * surface from it, while their text takes the ink colour of LocalTextStyle; with Material's default light scheme the
+ * dark theme drew light ink on a white menu, a menu that looked empty (GitHub issue 54).
+ */
 @Composable
 fun BenchRoot(dark: Boolean, content: @Composable () -> Unit) {
     val ink = Bench.ink(dark)
-    CompositionLocalProvider(
-        LocalDark provides dark,
-        LocalContentColor provides ink,
-        LocalTextStyle provides TextStyle(fontSize = 17.sp, color = ink),
-    ) { content() }
+    val panel = Bench.panel(dark)
+    val scheme = remember(dark) {
+        if (dark) darkColorScheme(
+            primary = Bench.yellow, onPrimary = Color.Black, background = Bench.background(true), onBackground = ink,
+            surface = panel, onSurface = ink, onSurfaceVariant = Bench.dim(true), surfaceContainer = panel,
+            surfaceContainerLow = panel, surfaceContainerHigh = panel, outline = Bench.hairline(true),
+        ) else lightColorScheme(
+            primary = Bench.yellow, onPrimary = Color.Black, background = Bench.background(false), onBackground = ink,
+            surface = panel, onSurface = ink, onSurfaceVariant = Bench.dim(false), surfaceContainer = panel,
+            surfaceContainerLow = panel, surfaceContainerHigh = panel, outline = Bench.hairline(false),
+        )
+    }
+    MaterialTheme(colorScheme = scheme) {
+        CompositionLocalProvider(
+            LocalDark provides dark,
+            LocalContentColor provides ink,
+            LocalTextStyle provides TextStyle(fontSize = 17.sp, color = ink),
+        ) { content() }
+    }
 }
 
 /** A hairline: half a point high in the hairline colour. */

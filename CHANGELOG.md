@@ -2,6 +2,8 @@
 
 What each release brought, newest first. The release page of a version shows only its own paragraph.
 
+New in 1.2.11: with the dark design (App settings Theme dark, or system with the phone in dark mode) the pop-up menus showed as an empty white box, the meter settings' value menu among them (GitHub issue 54): the menu was white and its text the light text of the dark design. The menus now take the colours of the design in force, dark or light.
+
 New in 1.2.10: the meter settings show "Range while logging" (fixed or autorange) and change it, for firmware F-1.56 or newer (GitHub issue 53), as the computer companion 1.3.16 has. With fixed, the default, a log keeps the range it starts on; with autorange the meter keeps ranging while it logs and every logged reading keeps its own range. Older firmware does not report the setting, so the row is not shown there.
 
 New in 1.2.9: a Clock test on the Meter page, for firmware F-1.55 or newer (GitHub issue 52), as the computer companion 1.3.15 has. The meter times its clock chip for 60 seconds and checks its registers while the app counts the chip's seconds against the phone's clock. A notice asks you to leave the meter and the app alone until it is done (up to 3 minutes), then shows the verdict and offers the anonymised log file to share for a GitHub issue.
