@@ -23,8 +23,8 @@ android {
         applicationId = "io.github.zombu4.meter121"
         minSdk = 31
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.2.11"
+        versionCode = 13
+        versionName = "1.2.12"
     }
 
     if (releaseSigned) {

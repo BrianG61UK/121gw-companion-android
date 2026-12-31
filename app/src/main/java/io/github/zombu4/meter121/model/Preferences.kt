@@ -7,6 +7,7 @@ package io.github.zombu4.meter121.model
 import android.content.Context
 import io.github.zombu4.meter121.kit.CSVFormat
 import io.github.zombu4.meter121.kit.DerivedOptions
+import io.github.zombu4.meter121.kit.DigitStyle
 import io.github.zombu4.meter121.kit.Limit
 import io.github.zombu4.meter121.kit.LogTrigger
 import io.github.zombu4.meter121.kit.LogTriggerMode
@@ -30,6 +31,7 @@ data class Preferences(
     val updateCheck: UpdateCheck = UpdateCheck.CONNECT,
     val csvFormat: String = "comma",                       // "comma" or "semicolon"
     val theme: AppTheme = AppTheme.SYSTEM,
+    val digits: DigitStyle = DigitStyle.LCD,               // how the reading is drawn
     val extendedDiagnosis: Boolean = false,
     val offlineWindow: Boolean = true,
     val meter: String? = null,                             // the meter last connected (Bluetooth address), searched first
@@ -56,6 +58,7 @@ data class Preferences(
         o.put("updateCheck", updateCheck.name)
         o.put("csvFormat", csvFormat)
         o.put("theme", theme.name)
+        o.put("digits", digits.name)
         o.put("extendedDiagnosis", extendedDiagnosis)
         o.put("offlineWindow", offlineWindow)
         if (meter != null) o.put("meter", meter)
@@ -115,6 +118,7 @@ data class Preferences(
                     updateCheck = enumOf(o.optString("updateCheck"), def.updateCheck),
                     csvFormat = o.optString("csvFormat", def.csvFormat),
                     theme = enumOf(o.optString("theme"), def.theme),
+                    digits = enumOf(o.optString("digits"), def.digits),
                     extendedDiagnosis = o.optBoolean("extendedDiagnosis", def.extendedDiagnosis),
                     offlineWindow = o.optBoolean("offlineWindow", def.offlineWindow),
                     meter = if (o.has("meter")) o.optString("meter") else null,

@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.zombu4.meter121.kit.DigitStyle
 import io.github.zombu4.meter121.kit.SettingItem
 import io.github.zombu4.meter121.model.AppTheme
 import io.github.zombu4.meter121.model.Preferences
@@ -129,6 +130,7 @@ fun SettingsView(onBack: () -> Unit) {
     var confirmReset by remember { mutableStateOf(false) }
     var csvMenu by remember { mutableStateOf(false) }
     var updMenu by remember { mutableStateOf(false) }
+    var digitsMenu by remember { mutableStateOf(false) }
 
     fun save() {
         val s = server.trim()
@@ -163,6 +165,18 @@ fun SettingsView(onBack: () -> Unit) {
                         listOf("System" to AppTheme.SYSTEM, "Dark" to AppTheme.DARK, "Light" to AppTheme.LIGHT), p.theme,
                         { t -> meter.prefs = meter.prefs.copy(theme = t) }, Modifier.fillMaxWidth().padding(vertical = 6.dp),
                     )
+                    Hairline()
+                    Box {
+                        Row(Modifier.fillMaxWidth().clickable { digitsMenu = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("Reading", Modifier.weight(1f))
+                            Text(p.digits.label + "  ⌃⌄", color = Bench.yellow)
+                        }
+                        DropdownMenu(expanded = digitsMenu, onDismissRequest = { digitsMenu = false }) {
+                            for (s in DigitStyle.entries) {
+                                DropdownMenuItem(text = { Text(s.label) }, onClick = { digitsMenu = false; meter.prefs = meter.prefs.copy(digits = s) })
+                            }
+                        }
+                    }
                 }
                 FormSection("Meter clock") {
                     BenchTextField(server, { server = it }, Modifier.fillMaxWidth(), placeholder = "Time server", keyboardType = KeyboardType.Uri, onDone = { save() })

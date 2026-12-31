@@ -2,6 +2,8 @@
 
 What each release brought, newest first. The release page of a version shows only its own paragraph.
 
+New in 1.2.12: App settings has a new setting "Reading" for the main reading and the sub display: LCD (the default, as before), Plain (ordinary digits of the same height, without the faint unlit segments) or "Plain, slashed 0" (GitHub issue 55). "off" and the colon of the meter's clock now show on the small display; before, the two f of "off" stayed blank and the time had a blank cell in place of the colon.
+
 New in 1.2.11: with the dark design (App settings Theme dark, or system with the phone in dark mode) the pop-up menus showed as an empty white box, the meter settings' value menu among them (GitHub issue 54): the menu was white and its text the light text of the dark design. The menus now take the colours of the design in force, dark or light.
 
 New in 1.2.10: the meter settings show "Range while logging" (fixed or autorange) and change it, for firmware F-1.56 or newer (GitHub issue 53), as the computer companion 1.3.16 has. With fixed, the default, a log keeps the range it starts on; with autorange the meter keeps ranging while it logs and every logged reading keeps its own range. Older firmware does not report the setting, so the row is not shown there.

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.zombu4.meter121.kit.Bargraph
+import io.github.zombu4.meter121.kit.DigitStyle
 import io.github.zombu4.meter121.kit.MeterKey
 import io.github.zombu4.meter121.kit.Reading
 import io.github.zombu4.meter121.model.MeterMode
@@ -58,7 +59,7 @@ fun LiveView() {
                 // the display left, the keys at the top right: Android's floating tab bar is taller in landscape than
                 // the iPhone's, so keys under the display (as on the iPhone) went under the bar on a 411 dp high screen
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LCDPanel(meter.reading, meter.stale, meter.desk, digitHeight = 48.dp, subHeight = 26.dp)
+                    LCDPanel(meter.reading, meter.stale, meter.desk, meter.prefs.digits, digitHeight = 48.dp, subHeight = 26.dp)
                     meter.link2Note?.let { NoteText(it) }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -71,7 +72,7 @@ fun LiveView() {
         }
     } else {
         BenchPage("Live", footer = { KeyPad() }) {      // the keys stay above the tab bar on every screen height
-            LCDPanel(meter.reading, meter.stale, meter.desk)
+            LCDPanel(meter.reading, meter.stale, meter.desk, meter.prefs.digits)
             meter.link2Note?.let { NoteText(it) }
             StatsPanel()
             DerivedPanel()
@@ -84,7 +85,7 @@ private val symbolOrder = listOf("AC", "DC", "AUTO", "HOLD", "A-HOLD", "REL", "M
 
 /** The LCD: mode, symbols, the main digits with the unit, the sub display and the bargraph. */
 @Composable
-fun LCDPanel(reading: Reading?, stale: Boolean, desk: Boolean, digitHeight: androidx.compose.ui.unit.Dp = 92.dp, subHeight: androidx.compose.ui.unit.Dp = 34.dp) {
+fun LCDPanel(reading: Reading?, stale: Boolean, desk: Boolean, style: DigitStyle, digitHeight: androidx.compose.ui.unit.Dp = 92.dp, subHeight: androidx.compose.ui.unit.Dp = 34.dp) {
     val c = bench()
     Column(
         Modifier.fillMaxWidth().background(c.panel).border(0.5.dp, c.hairline).padding(14.dp),
@@ -113,6 +114,7 @@ fun LCDPanel(reading: Reading?, stale: Boolean, desk: Boolean, digitHeight: andr
                 Modifier.weight(1f, fill = false),
                 lit = if (stale) Bench.yellow.copy(alpha = 0.45f) else Bench.yellow,
                 height = digitHeight,
+                style = style,
             )
             Text(reading?.unit ?: "", fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.widthIn(min = 56.dp), maxLines = 1)
         }
@@ -120,7 +122,7 @@ fun LCDPanel(reading: Reading?, stale: Boolean, desk: Boolean, digitHeight: andr
             if (reading != null && reading.subText.isNotEmpty()) {
                 Caption(reading.subLabel)
                 Spacer(Modifier.weight(1f))
-                SevenSegmentText(reading.subText, cells = 5, lit = c.ink, height = subHeight)
+                SevenSegmentText(reading.subText, cells = 5, lit = c.ink, height = subHeight, style = style)
                 Text(reading.subUnit, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.widthIn(min = 34.dp))
             } else {
                 Caption("sub display")
